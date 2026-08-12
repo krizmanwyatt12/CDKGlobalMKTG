@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDK × Airtable | Marketing Campaign Lifecycle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0B1F3A;
+    --navy-mid: #1a3357;
+    --cream: #FAF7F2;
+    --cream-2: #F2EDE4;
+    --paper: #FFFCF6;
+    --orange: #E8734A;
+    --orange-light: #FDF0EB;
+    --red: #B5453A;
+    --green: #5A8C5A;
+    --text: #1a1a1a;
+    --text-muted: #5a6272;
+    --border: #DDD8CF;
+  }
+
+  html { font-size: 16px; }
+  body {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    background: var(--navy);
+    padding: 28px 48px 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--orange);
+  }
+  .masthead-brand {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: #fff;
+    letter-spacing: 0.01em;
+  }
+  .masthead-brand em {
+    font-style: italic;
+    color: var(--orange);
+  }
+  .masthead-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px 60px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 44px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .hero-kicker {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 2.4rem;
+    font-weight: 300;
+    color: var(--navy);
+    line-height: 1.2;
+    margin-bottom: 14px;
+    max-width: 640px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--orange);
+  }
+  .hero-deck {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 620px;
+    line-height: 1.7;
+  }
+
+  /* ── FLYWHEEL SECTION ── */
+  .flywheel-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .flywheel {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-bottom: 40px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .phase {
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .phase:last-child { border-right: none; }
+
+  .phase-header {
+    background: var(--navy);
+    padding: 16px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.06em;
+  }
+  .phase-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  /* Arrow connectors between phases */
+  .phase:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    right: -8px;
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-left: 8px solid var(--orange);
+    z-index: 10;
+  }
+
+  .phase-body {
+    padding: 20px;
+    background: var(--paper);
+    height: 100%;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .phase-today {
+    flex: 1;
+  }
+  .phase-today-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .phase-today-text {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .phase-pain {
+    background: #FEF5F4;
+    border-left: 2px solid var(--red);
+    padding: 8px 10px;
+    border-radius: 2px;
+  }
+  .phase-pain-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 3px;
+  }
+  .phase-pain-text {
+    font-size: 0.78rem;
+    color: #7a1a14;
+    line-height: 1.5;
+  }
+
+  .phase-capability {
+    background: var(--orange-light);
+    border-left: 2px solid var(--orange);
+    padding: 8px 10px;
+    border-radius: 2px;
+  }
+  .phase-capability-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 3px;
+  }
+  .phase-capability-text {
+    font-size: 0.78rem;
+    color: #7a3519;
+    line-height: 1.5;
+  }
+
+  /* ── WORKFRONT COMPARISON ── */
+  .comparison-section {
+    margin-bottom: 36px;
+  }
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .comparison-col {
+    background: var(--paper);
+    padding: 24px 28px;
+  }
+  .comparison-col-header {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .comparison-col--airtable .comparison-col-header {
+    color: var(--navy);
+  }
+  .comparison-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .comparison-list li {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    display: flex;
+    gap: 8px;
+    line-height: 1.5;
+  }
+  .comparison-list li::before {
+    content: '—';
+    color: var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .comparison-col--airtable .comparison-list li {
+    color: var(--navy);
+  }
+  .comparison-col--airtable .comparison-list li::before {
+    content: '✓';
+    color: var(--green);
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  /* ── AI ACTIVATION CALLOUT ── */
+  .ai-callout {
+    background: var(--navy);
+    border-radius: 4px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 36px;
+  }
+  .ai-callout-intro {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding-bottom: 18px;
+    margin-bottom: 4px;
+  }
+  .ai-callout-kicker {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 8px;
+  }
+  .ai-callout-headline {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.35;
+  }
+  .ai-callout-headline em {
+    font-style: italic;
+    color: var(--orange);
+  }
+  .ai-use-case {
+  }
+  .ai-use-case-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 6px;
+  }
+  .ai-use-case-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+  .ai-use-case-desc {
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.5;
+  }
+
+  /* ── PATH FORWARD ── */
+  .path-section {
+    margin-bottom: 40px;
+  }
+  .path-section h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--navy);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .path-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .path-step {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 22px;
+  }
+  .path-step-horizon {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 8px;
+  }
+  .path-step-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .path-step-desc {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-note {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .footer-source {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(0,0,0,0.25);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    margin-top: 36px;
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-brand">CDK Global × Airtable &nbsp;·&nbsp; <em>Marketing Campaign Lifecycle</em></div>
+  <div class="masthead-meta">LEADERSHIP REVIEW &nbsp;·&nbsp; AUG 2026</div>
+</header>
+
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-kicker">The case for a single operating system</div>
+    <h1>Four phases, two systems —<br><em>one gap.</em></h1>
+    <p class="hero-deck">CDK's integrated marketing team runs every campaign through Airtable for planning and reporting, and Workfront for creative development. The handoffs between them create redundant work, missed updates, and a compliance problem on every campaign summary. This page maps where the friction sits and what's available now.</p>
+  </section>
+
+  <!-- FLYWHEEL -->
+  <div class="flywheel-label">Campaign lifecycle — current state and capability gaps</div>
+  <div class="flywheel">
+
+    <!-- PLAN -->
+    <div class="phase">
+      <div class="phase-header">
+        <span class="phase-number">01</span>
+        <span class="phase-name">Plan</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-today">
+          <div class="phase-today-label">Today</div>
+          <div class="phase-today-text">Campaign details, start/end dates, goals, and notes entered in Airtable. Integrated marketers own this phase.</div>
+        </div>
+        <div class="phase-pain">
+          <div class="phase-pain-label">Gap</div>
+          <div class="phase-pain-text">Campaign summary field — a two-sentence brief required for Chris's bi-weekly leadership email — is manually maintained throughout campaigns lasting 10+ months. Compliance is low.</div>
+        </div>
+        <div class="phase-capability">
+          <div class="phase-capability-label">Airtable</div>
+          <div class="phase-capability-text">AI field agent auto-generates and updates the campaign summary from existing campaign fields. No manual upkeep.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE -->
+    <div class="phase">
+      <div class="phase-header">
+        <span class="phase-number">02</span>
+        <span class="phase-name">Create</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-today">
+          <div class="phase-today-label">Today</div>
+          <div class="phase-today-text">Work moves to Workfront for creative development. One PM manually assigns tasks across all creative partners based on capacity, timelines, and prior work — entirely in one person's head.</div>
+        </div>
+        <div class="phase-pain">
+          <div class="phase-pain-label">Gap</div>
+          <div class="phase-pain-text">Creative briefs, status, and asset progress live in Workfront, disconnected from the campaign plan in Airtable. No integration between the two systems.</div>
+        </div>
+        <div class="phase-capability">
+          <div class="phase-capability-label">Airtable</div>
+          <div class="phase-capability-text">Proofing now available natively — creative review cycles stay inside Airtable. Workfront sync via automation eliminates the manual handoff for teams not yet migrated.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVATE -->
+    <div class="phase">
+      <div class="phase-header">
+        <span class="phase-number">03</span>
+        <span class="phase-name">Activate</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-today">
+          <div class="phase-today-label">Today</div>
+          <div class="phase-today-text">Campaigns launch with status split across both systems. Leadership visibility into campaign progress requires navigating between Workfront and Airtable.</div>
+        </div>
+        <div class="phase-pain">
+          <div class="phase-pain-label">Gap</div>
+          <div class="phase-pain-text">No single view of active campaign status for the team or leadership. Chris's bi-weekly email pull is manual — marketers have to update the campaign summary field each time.</div>
+        </div>
+        <div class="phase-capability">
+          <div class="phase-capability-label">Airtable</div>
+          <div class="phase-capability-text">Interface views surface campaign status across all active work in one place. Automations trigger summary updates when campaign fields change — no manual refresh.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEASURE -->
+    <div class="phase">
+      <div class="phase-header">
+        <span class="phase-number">04</span>
+        <span class="phase-name">Measure</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-today">
+          <div class="phase-today-label">Today</div>
+          <div class="phase-today-text">Reporting returns to Airtable, requiring manual reconciliation of data from Workfront. Campaign results and post-mortems are disconnected from the original plan.</div>
+        </div>
+        <div class="phase-pain">
+          <div class="phase-pain-label">Gap</div>
+          <div class="phase-pain-text">The round-trip between Airtable, Workfront, and Airtable means reporting requires manual data reconciliation. Campaign learnings aren't directly linked to the planning record.</div>
+        </div>
+        <div class="phase-capability">
+          <div class="phase-capability-label">Airtable</div>
+          <div class="phase-capability-text">Performance data, Stat Center outputs, and post-mortem notes attach to the original campaign record — a complete lifecycle view from brief to results in one base.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /flywheel -->
+
+  <!-- WORKFRONT COMPARISON -->
+  <div class="section-label">What Workfront does — what Airtable covers now</div>
+  <div class="comparison-section">
+    <div class="comparison-grid">
+      <div class="comparison-col">
+        <div class="comparison-col-header">Workfront today</div>
+        <ul class="comparison-list">
+          <li>Creative task assignment and capacity management</li>
+          <li>Asset proofing and approval workflows</li>
+          <li>Project timelines and resource scheduling</li>
+          <li>Cross-team creative brief routing</li>
+        </ul>
+      </div>
+      <div class="comparison-col comparison-col--airtable">
+        <div class="comparison-col-header">Available in Airtable now</div>
+        <ul class="comparison-list">
+          <li>Automated task routing via workflow automations</li>
+          <li>Native proofing for creative asset review and approval</li>
+          <li>Timeline and Gantt views with dependency tracking</li>
+          <li>Cross-team interfaces and shared campaign records</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI ACTIVATION -->
+  <div class="ai-callout">
+    <div class="ai-callout-intro">
+      <div class="ai-callout-kicker">Immediate opportunity</div>
+      <div class="ai-callout-headline">AI credits are already in your plan — <em>zero-dollar order form to activate.</em></div>
+    </div>
+
+    <div class="ai-use-case">
+      <div class="ai-use-case-label">Use case 1</div>
+      <div class="ai-use-case-name">Campaign summary auto-generation</div>
+      <div class="ai-use-case-desc">AI reads the campaign fields and writes the two-sentence summary. Updates automatically when the campaign changes. Eliminates the compliance gap on Chris's leadership email.</div>
+    </div>
+
+    <div class="ai-use-case">
+      <div class="ai-use-case-label">Use case 2</div>
+      <div class="ai-use-case-name">Creative brief drafting</div>
+      <div class="ai-use-case-desc">AI generates a structured brief from campaign goals, audience, and messaging fields — reducing the setup time before work enters the creative queue.</div>
+    </div>
+
+    <div class="ai-use-case">
+      <div class="ai-use-case-label">Use case 3</div>
+      <div class="ai-use-case-name">Post-campaign summary</div>
+      <div class="ai-use-case-desc">AI synthesizes performance data and notes into a structured campaign retrospective — connected to the original planning record without manual write-up.</div>
+    </div>
+  </div>
+
+  <!-- PATH FORWARD -->
+  <div class="path-section">
+    <h2>Path to one platform</h2>
+    <div class="path-steps">
+      <div class="path-step">
+        <div class="path-step-horizon">Now</div>
+        <div class="path-step-title">Activate AI across all four teams</div>
+        <div class="path-step-desc">Zero-dollar order form — AI credits are already in your plan. The campaign summary use case is live within a week of activation. CS, Events, and Content Marketing all benefit from the same credit pool.</div>
+      </div>
+      <div class="path-step">
+        <div class="path-step-horizon">Near-term</div>
+        <div class="path-step-title">Eliminate the Workfront data handoff</div>
+        <div class="path-step-desc">Sync Workfront creative status into Airtable via automation — reporting runs from one source without the Workfront round-trip. Teams keep the creative tools they know while reporting consolidates.</div>
+      </div>
+      <div class="path-step">
+        <div class="path-step-horizon">Long-term</div>
+        <div class="path-step-title">Full lifecycle in Airtable</div>
+        <div class="path-step-desc">Proofing, task routing, capacity views, and creative review all run inside Airtable. One platform from brief to results. Shannon's PM workflow moves into Airtable automations — documented, not person-dependent.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-note">Internal prep — not for distribution. Questions: wyatt.krizman@airtable.com</div>
+    <div class="footer-source">CDK Global · Airtable Mid-Market · Aug 2026</div>
+  </footer>
+
+</div><!-- /container -->
+</body>
+</html>
